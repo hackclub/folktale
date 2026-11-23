@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Submit - Hack Club Folktale</title>
+        <link rel="icon" type="image/png" href="/resources/leave_2.png" />
+        <link rel="stylesheet" href="/index.css" />
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400..700;1,400..700&display=swap");
+
+            :root {
+                font-family: Afacad, sans-serif;
+            }
+
+            body {
+                min-height: 100vh;
+            }
+
+            #home-link {
+                position: fixed;
+                top: 16px;
+                left: 16px;
+                line-height: 0;
+                z-index: 5;
+            }
+
+            #home-icon {
+                width: 32px;
+                height: 32px;
+                border: none;
+            }
+
+            #bg_sky,
+            .bg_img {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+            }
+
+            .bg_img {
+                object-fit: cover;
+            }
+
+            #submit_block {
+                min-height: 100vh;
+                box-sizing: border-box;
+                padding: 48px 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #submit_panel {
+                width: 100%;
+                max-width: 800px;
+                box-sizing: border-box;
+                padding: 32px;
+                background-color: #3e2f60;
+                border-radius: 8px;
+                font-size: larger;
+                line-height: 1.6;
+            }
+
+            #auth_button,
+            #logout_button,
+            #hackatime_button,
+            #submit_button {
+                display: inline-block;
+                text-decoration: none;
+                padding: 12px 24px;
+                font-family: inherit;
+                font-size: inherit;
+                color: aliceblue;
+                border: none;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+            #auth_button,
+            #hackatime_button {
+                background-color: #ec3750;
+            }
+
+            #logout_button {
+                padding: 9px 21px;
+                background-color: transparent;
+                border: 3px solid #ec3750;
+            }
+
+            #submit_button {
+                background-color: #9e73f3;
+            }
+
+            #submit_form,
+            #logout_form,
+            #hackatime_connected,
+            body.authed #auth_button,
+            body.hackatime #hackatime_button {
+                display: none;
+            }
+
+            body.authed #submit_form,
+            body.authed #logout_form,
+            body.hackatime #hackatime_connected {
+                display: block;
+            }
+
+            #submit_form h2 {
+                margin: 0;
+            }
+
+            #submit_form hr {
+                margin: 32px 0;
+                border: none;
+                border-top: 1px solid #9e73f3;
+            }
+
+            .field-label {
+                display: block;
+                margin-top: 24px;
+                font-weight: bold;
+            }
+
+            .required::after {
+                content: "\00a0*";
+                color: #9d72f3;
+            }
+
+            .field-sub {
+                margin: 0 0 8px;
+                font-size: medium;
+                opacity: 0.8;
+            }
+
+            #submit_form input[type="text"],
+            #submit_form input[type="search"],
+            #submit_form textarea {
+                display: block;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 10px 12px;
+                font-family: inherit;
+                font-size: medium;
+                color: aliceblue;
+                background-color: #1f1034;
+                border: 2px solid transparent;
+                border-radius: 8px;
+                resize: vertical;
+            }
+
+            #submit_form input:focus,
+            #submit_form textarea:focus,
+            #dropzone:focus-visible {
+                outline: none;
+                border-color: #9e73f3;
+            }
+
+            #dropzone {
+                padding: 24px;
+                text-align: center;
+                font-size: medium;
+                background-color: #1f1034;
+                border: 2px dashed #9e73f3;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+            #dropzone.dragging {
+                background-color: #2b1a4d;
+            }
+
+            #dropzone p {
+                margin: 0;
+            }
+
+            #screenshot_preview {
+                display: block;
+                max-width: 100%;
+                max-height: 300px;
+                margin: 0 auto 12px;
+                border-radius: 4px;
+            }
+
+            #project_table_holder {
+                max-height: 280px;
+                margin-top: 8px;
+                overflow-y: auto;
+                background-color: #1f1034;
+                border-radius: 8px;
+            }
+
+            #project_table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: medium;
+            }
+
+            #project_table th,
+            #project_table td {
+                padding: 6px 12px;
+                text-align: left;
+            }
+
+            #project_table th {
+                position: sticky;
+                top: 0;
+                background-color: #1f1034;
+                border-bottom: 1px solid #9e73f3;
+            }
+
+            #project_table tbody tr {
+                cursor: pointer;
+            }
+
+            #project_table tbody tr:hover {
+                background-color: #2b1a4d;
+            }
+
+            #project_table .hours {
+                text-align: right;
+                white-space: nowrap;
+            }
+
+            #project_table .tick {
+                width: 1px;
+            }
+
+            .check {
+                display: flex;
+                align-items: flex-start;
+                gap: 10px;
+                margin-top: 20px;
+                cursor: pointer;
+            }
+
+            .check input {
+                width: 20px;
+                height: 20px;
+                margin: 6px 0 0;
+                flex-shrink: 0;
+                accent-color: #9e73f3;
+            }
+
+            .check-sub {
+                margin-left: 30px;
+            }
+
+            #refetch_address {
+                margin-left: 30px;
+                padding: 4px 12px;
+                font-family: inherit;
+                font-size: small;
+                color: aliceblue;
+                background-color: #1f1034;
+                border: 1px solid #9e73f3;
+                border-radius: 6px;
+                cursor: pointer;
+            }
+
+            #recommend {
+                margin: 24px 0 0;
+                padding: 0;
+                border: none;
+            }
+
+            #recommend legend {
+                margin: 0;
+                padding: 0;
+            }
+
+            #recommend_boxes {
+                display: grid;
+                grid-template-columns: repeat(10, 1fr);
+                gap: 6px;
+                margin-top: 8px;
+            }
+
+            @media (max-width: 600px) {
+                #recommend_boxes {
+                    grid-template-columns: repeat(5, 1fr);
+                }
+            }
+
+            #recommend_boxes label {
+                position: relative;
+                padding: 8px 0;
+                text-align: center;
+                background-color: #1f1034;
+                border: 2px solid transparent;
+                border-radius: 8px;
+                cursor: pointer;
+            }
+
+            #recommend_boxes input {
+                position: absolute;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            #recommend_boxes label:has(input:checked) {
+                background-color: #9e73f3;
+            }
+
+            #recommend_boxes label:has(input:focus-visible) {
+                border-color: aliceblue;
+            }
+
+            #submit_message {
+                min-height: 1.6em;
+                margin: 24px 0 8px;
+                color: #ffb3bd;
+            }
+
+            #submit_row {
+                display: flex;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 16px;
+            }
+
+            #clear_responses {
+                padding: 0;
+                font-family: inherit;
+                font-size: medium;
+                color: aliceblue;
+                text-decoration: underline;
+                background: none;
+                border: none;
+                cursor: pointer;
+            }
+
+            #submit_button:disabled,
+            #refetch_address:disabled {
+                opacity: 0.7;
+                cursor: default;
+            }
+
+            #submit_spinner {
+                display: none;
+                width: 0.9em;
+                height: 0.9em;
+                margin-right: 8px;
+                vertical-align: -0.1em;
+                border: 3px solid #ffffff55;
+                border-top-color: aliceblue;
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+            }
+
+            #submit_button.busy #submit_spinner {
+                display: inline-block;
+            }
+
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <a id="home-link" href="/"
+            ><img id="home-icon" src="/resources/home.svg" alt="Home"
+        /></a>
+
+        <div id="bg_sky"></div>
+
+        <img
+            id="background_tree"
+            class="bg_img"
+            alt=""
+            aria-hidden="true"
+            width="3200"
+            height="2400"
+            src="/resources/background_tree1.png"
+        />
+
+        <img
+            class="bg_img"
+            alt=""
+            aria-hidden="true"
+            width="3200"
+            height="2400"
+            src="/resources/foreground_tree2.png"
+        />
+
+        <main class="content_block" id="submit_block">
+            <div id="submit_panel">
+                <h1>Submit to Folktale!</h1>
+                <h3>
+                    If you have already submitted a Folktale project through the
+                    Clubs platform, you cannot submit again here
+                </h3>
+                <a id="auth_button" href="/submit/login">
+                    Continue with Hack Club Auth
+                </a>
+                <form id="logout_form" method="post" action="/submit/logout">
+                    <button id="logout_button" type="submit">
+                        Log out of Hack Club Auth
+                    </button>
+                </form>
+
+                <form id="submit_form" novalidate>
+                    <label class="field-label required" for="code_url"
+                        >GitHub Repository URL</label
+                    >
+                    <input
+                        id="code_url"
+                        type="text"
+                        placeholder="https://github.com/"
+                        autocomplete="off"
+                    />
+
+                    <label class="field-label required" for="description"
+                        >Description</label
+                    >
+                    <p class="field-sub">
+                        Quick description of what your project does
+                    </p>
+                    <textarea id="description" rows="4"></textarea>
+
+                    <label class="field-label required" for="screenshot_input"
+                        >Screenshot of your game in action (not the
+                        code!)</label
+                    >
+                    <div id="dropzone" tabindex="0" role="button">
+                        <input
+                            id="screenshot_input"
+                            type="file"
+                            accept=".png,.jpg,.jpeg,.webp,.heic,image/png,image/jpeg,image/webp,image/heic"
+                            hidden
+                        />
+                        <img id="screenshot_preview" alt="" hidden />
+                        <p id="dropzone_text">
+                            Click to choose, drag and drop, or paste an image
+                            (PNG, JPG, WEBP or HEIC, up to 5 MB)
+                        </p>
+                    </div>
+
+                    <hr />
+
+                    <h2>Hackatime Project(s)</h2>
+                    <p class="field-sub">
+                        If you know which of the Hackatime projects were the
+                        Folktale ones, then tick them here
+                    </p>
+                    <a id="hackatime_button" href="/submit/hackatime/login">
+                        Continue with Hackatime
+                    </a>
+                    <div id="hackatime_connected">
+                        <input
+                            id="project_search"
+                            type="search"
+                            placeholder="Search projects"
+                            aria-label="Search projects"
+                        />
+                        <div id="project_table_holder">
+                            <table id="project_table">
+                                <thead>
+                                    <tr>
+                                        <th class="tick"></th>
+                                        <th>Project</th>
+                                        <th class="hours">Hours</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="project_rows"></tbody>
+                            </table>
+                        </div>
+                        <p id="project_status" class="field-sub"></p>
+                    </div>
+
+                    <hr />
+
+                    <label class="field-label" for="address"
+                        >Primary Address</label
+                    >
+                    <textarea id="address" rows="5" readonly></textarea>
+
+                    <label class="check">
+                        <input id="address_confirmed" type="checkbox" />
+                        <span class="required">This is the correct address</span>
+                    </label>
+                    <p class="field-sub check-sub">
+                        If this isn't correct, set your primary address in Hack
+                        Club Auth and try again
+                    </p>
+                    <button id="refetch_address" type="button">
+                        Refetch Address
+                    </button>
+
+                    <label class="check">
+                        <input id="customs_confirmed" type="checkbox" />
+                        <span class="required"
+                            >I understand that Hack Club does NOT pay any
+                            customs fees or duties that I may be charged in
+                            order to receive the sticker sheet.</span
+                        >
+                    </label>
+
+                    <hr />
+
+                    <h2>Survey</h2>
+                    <label class="field-label" for="heard_from"
+                        >How did you hear about this</label
+                    >
+                    <textarea id="heard_from" rows="2"></textarea>
+
+                    <label class="field-label" for="doing_well"
+                        >What are we doing well?</label
+                    >
+                    <textarea id="doing_well" rows="2"></textarea>
+
+                    <label class="field-label" for="improve"
+                        >How can we improve?</label
+                    >
+                    <textarea id="improve" rows="2"></textarea>
+
+                    <fieldset id="recommend">
+                        <legend class="field-label required"
+                            >How likely are you to recommend Hack Club Folktale
+                            to a friend?</legend
+                        >
+                        <div id="recommend_boxes"></div>
+                    </fieldset>
+
+                    <div id="submit_message" role="alert"></div>
+                    <div id="submit_row">
+                        <button id="submit_button" type="submit">
+                            <span id="submit_spinner"></span>Submit
+                        </button>
+                        <button id="clear_responses" type="button">
+                            Clear Responses
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+
+        <script>
+            const MAX_SCREENSHOT_BYTES = 5000000;
+            const IMAGE_EXTENSIONS = ["png", "jpg", "jpeg", "webp", "heic"];
+            const HELP_URL =
+                "https://hackclub.slack.com/app_redirect?channel=folktale";
+
+            const RESPONSES_KEY = "folktale_submit_responses";
+            const SCREENSHOT_KEY = "folktale_submit_screenshot";
+            const TEXT_FIELDS = [
+                "code_url",
+                "description",
+                "heard_from",
+                "doing_well",
+                "improve",
+            ];
+            const CHECK_FIELDS = ["address_confirmed", "customs_confirmed"];
+
+            const $ = (id) => document.getElementById(id);
+            const form = $("submit_form");
+            const message = $("submit_message");
+            const dropzoneHint = $("dropzone_text").textContent;
+            let screenshot = null;
+            let projects = [];
+            const selectedProjects = new Set();
+
+            function store(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+
+            function stored(key) {
+                try {
+                    return JSON.parse(localStorage.getItem(key));
+                } catch {
+                    return null;
+                }
+            }
+
+            function forget(...keys) {
+                try {
+                    for (const key of keys) localStorage.removeItem(key);
+                } catch {}
+            }
+
+            function showMessage(text) {
+                message.replaceChildren();
+                if (text) {
+                    message.textContent = text;
+                    return;
+                }
+                const link = document.createElement("a");
+                link.href = HELP_URL;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "#folktale";
+                message.append(
+                    "Something went wrong. Try again in a bit, then if it fails again ask in ",
+                    link,
+                );
+            }
+
+            function setScreenshot(file, restored) {
+                if (!file) return;
+                const extension = file.name.split(".").pop().toLowerCase();
+                if (!IMAGE_EXTENSIONS.includes(extension)) {
+                    showMessage(
+                        "The screenshot must be a PNG, JPG, WEBP or HEIC image.",
+                    );
+                    return;
+                }
+                if (file.size > MAX_SCREENSHOT_BYTES) {
+                    showMessage("The screenshot must be under 5 MB.");
+                    return;
+                }
+                message.replaceChildren();
+                screenshot = file;
+                $("dropzone_text").textContent = file.name;
+                const preview = $("screenshot_preview");
+                if (preview.src) URL.revokeObjectURL(preview.src);
+                preview.hidden = extension === "heic";
+                if (!preview.hidden) preview.src = URL.createObjectURL(file);
+                if (!restored) saveScreenshot(file);
+            }
+
+            function clearScreenshot() {
+                screenshot = null;
+                screenshotInput.value = "";
+                $("dropzone_text").textContent = dropzoneHint;
+                const preview = $("screenshot_preview");
+                if (preview.src) URL.revokeObjectURL(preview.src);
+                preview.removeAttribute("src");
+                preview.hidden = true;
+            }
+
+            function readDataUrl(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => reject(reader.error);
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            async function saveScreenshot(file) {
+                forget(SCREENSHOT_KEY);
+                const url = await readDataUrl(file).catch(() => null);
+                if (url && screenshot === file)
+                    store(SCREENSHOT_KEY, { name: file.name, url });
+            }
+
+            function saveResponses() {
+                const rating = form.querySelector(
+                    "input[name=recommend]:checked",
+                );
+                const responses = {
+                    recommend: rating && rating.value,
+                    projects: [...selectedProjects],
+                };
+                for (const id of TEXT_FIELDS) responses[id] = $(id).value;
+                for (const id of CHECK_FIELDS) responses[id] = $(id).checked;
+                if (!store(RESPONSES_KEY, responses)) {
+                    forget(SCREENSHOT_KEY);
+                    store(RESPONSES_KEY, responses);
+                }
+            }
+
+            function applyResponses(responses) {
+                for (const id of TEXT_FIELDS)
+                    $(id).value =
+                        typeof responses[id] === "string" ? responses[id] : "";
+                for (const id of CHECK_FIELDS)
+                    $(id).checked = responses[id] === true;
+                for (const input of form.querySelectorAll(
+                    "input[name=recommend]",
+                ))
+                    input.checked = input.value === responses.recommend;
+                selectedProjects.clear();
+                if (Array.isArray(responses.projects))
+                    for (const name of responses.projects)
+                        selectedProjects.add(name);
+                renderProjects();
+            }
+
+            function restoreResponses() {
+                applyResponses(stored(RESPONSES_KEY) || {});
+                const saved = stored(SCREENSHOT_KEY);
+                if (
+                    !saved ||
+                    typeof saved.url !== "string" ||
+                    !saved.url.startsWith("data:")
+                )
+                    return;
+                fetch(saved.url)
+                    .then((response) => response.blob())
+                    .then((blob) =>
+                        setScreenshot(
+                            new File([blob], saved.name, { type: blob.type }),
+                            true,
+                        ),
+                    )
+                    .catch(() => {});
+            }
+
+            const dropzone = $("dropzone");
+            const screenshotInput = $("screenshot_input");
+            dropzone.addEventListener("click", () => screenshotInput.click());
+            dropzone.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    screenshotInput.click();
+                }
+            });
+            screenshotInput.addEventListener("click", (event) =>
+                event.stopPropagation(),
+            );
+            screenshotInput.addEventListener("change", () =>
+                setScreenshot(screenshotInput.files[0]),
+            );
+            $("screenshot_preview").addEventListener("error", (event) => {
+                event.target.hidden = true;
+            });
+            for (const type of ["dragenter", "dragover"]) {
+                dropzone.addEventListener(type, (event) => {
+                    event.preventDefault();
+                    dropzone.classList.add("dragging");
+                });
+            }
+            for (const type of ["dragleave", "drop"]) {
+                dropzone.addEventListener(type, () =>
+                    dropzone.classList.remove("dragging"),
+                );
+            }
+            for (const type of ["dragover", "drop"]) {
+                window.addEventListener(type, (event) => event.preventDefault());
+            }
+            dropzone.addEventListener("drop", (event) =>
+                setScreenshot(event.dataTransfer.files[0]),
+            );
+            document.addEventListener("paste", (event) => {
+                const file = [...event.clipboardData.files].find((f) =>
+                    f.type.startsWith("image/"),
+                );
+                if (file && document.body.classList.contains("authed")) {
+                    event.preventDefault();
+                    setScreenshot(file);
+                }
+            });
+
+            function renderProjects() {
+                const query = $("project_search").value.trim().toLowerCase();
+                const rows = projects
+                    .filter((p) => p.name.toLowerCase().includes(query))
+                    .map((project) => {
+                        const box = document.createElement("input");
+                        box.type = "checkbox";
+                        box.checked = selectedProjects.has(project.name);
+                        box.setAttribute("aria-label", project.name);
+                        box.addEventListener("change", () => {
+                            if (box.checked) selectedProjects.add(project.name);
+                            else selectedProjects.delete(project.name);
+                        });
+
+                        const row = document.createElement("tr");
+                        const tick = row.insertCell();
+                        tick.className = "tick";
+                        tick.append(box);
+                        row.insertCell().textContent = project.name;
+                        const hours = row.insertCell();
+                        hours.className = "hours";
+                        hours.textContent = project.hours.toFixed(1) + "h";
+                        row.addEventListener("click", (event) => {
+                            if (event.target !== box) box.click();
+                        });
+                        return row;
+                    });
+                $("project_rows").replaceChildren(...rows);
+            }
+
+            async function loadProjects() {
+                const status = $("project_status");
+                status.textContent = "Loading your Hackatime projects...";
+                try {
+                    const response = await fetch("/submit/hackatime/projects");
+                    if (response.status === 401) {
+                        document.body.classList.remove("hackatime");
+                        return;
+                    }
+                    if (!response.ok) throw new Error(response.status);
+                    projects = await response.json();
+                    status.textContent = projects.length
+                        ? ""
+                        : "No Hackatime projects found.";
+                    renderProjects();
+                } catch {
+                    status.textContent =
+                        "Couldn't load your Hackatime projects. Reload the page to try again.";
+                }
+            }
+
+            $("project_search").addEventListener("input", renderProjects);
+
+            async function loadAddress(url, method) {
+                const response = await fetch(url, { method });
+                if (!response.ok) throw new Error(response.status);
+                const me = await response.json();
+                if (!me.signed_in) {
+                    document.body.classList.remove("authed");
+                    return;
+                }
+                $("address").value = me.address || "";
+                $("address").placeholder = me.address
+                    ? ""
+                    : "No address found on Hack Club Auth";
+            }
+
+            $("refetch_address").addEventListener("click", async (event) => {
+                event.target.disabled = true;
+                $("address_confirmed").checked = false;
+                saveResponses();
+                try {
+                    await loadAddress("/submit/address/refetch", "POST");
+                    message.replaceChildren();
+                } catch {
+                    showMessage(null);
+                } finally {
+                    event.target.disabled = false;
+                }
+            });
+
+            for (let n = 1; n <= 10; n++) {
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.name = "recommend";
+                input.value = n;
+                const label = document.createElement("label");
+                label.append(input, n);
+                $("recommend_boxes").append(label);
+            }
+
+            function validationError(recommend) {
+                if (!$("code_url").value.trim())
+                    return "Enter your GitHub repository URL.";
+                if (!$("description").value.trim())
+                    return "Enter a description of your project.";
+                if (!screenshot) return "Add a screenshot of your game.";
+                if (
+                    !$("address_confirmed").checked ||
+                    !$("customs_confirmed").checked
+                )
+                    return "Confirm your address and the customs notice.";
+                if (!recommend)
+                    return "Pick how likely you are to recommend Hack Club Folktale.";
+                return null;
+            }
+
+            form.addEventListener("input", saveResponses);
+            form.addEventListener("change", saveResponses);
+
+            $("clear_responses").addEventListener("click", () => {
+                forget(RESPONSES_KEY, SCREENSHOT_KEY);
+                applyResponses({});
+                clearScreenshot();
+                message.replaceChildren();
+            });
+
+            form.addEventListener("submit", async (event) => {
+                event.preventDefault();
+                const recommend = form.querySelector(
+                    "input[name=recommend]:checked",
+                );
+                const error = validationError(recommend);
+                if (error) {
+                    showMessage(error);
+                    return;
+                }
+
+                const button = $("submit_button");
+                button.disabled = true;
+                button.classList.add("busy");
+                message.replaceChildren();
+                try {
+                    const response = await fetch("/submit", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            code_url: $("code_url").value,
+                            description: $("description").value,
+                            screenshot: (await readDataUrl(screenshot)).split(
+                                ",",
+                            )[1],
+                            hackatime_projects: projects
+                                .map((project) => project.name)
+                                .filter((name) => selectedProjects.has(name)),
+                            address_confirmed: $("address_confirmed").checked,
+                            customs_confirmed: $("customs_confirmed").checked,
+                            heard_from: $("heard_from").value,
+                            doing_well: $("doing_well").value,
+                            improve: $("improve").value,
+                            recommend: Number(recommend.value),
+                        }),
+                    });
+                    const result = await response.json().catch(() => null);
+                    if (response.ok && result && result.ok) {
+                        forget(RESPONSES_KEY, SCREENSHOT_KEY);
+                        location.replace("/yay");
+                        return;
+                    }
+                    showMessage(result && result.message);
+                } catch {
+                    showMessage(null);
+                }
+                button.disabled = false;
+                button.classList.remove("busy");
+            });
+
+            if (document.body.classList.contains("authed")) {
+                restoreResponses();
+                loadAddress("/submit/me", "GET").catch(() => {
+                    $("address").placeholder =
+                        "Couldn't load your address. Use Refetch Address to try again.";
+                });
+                if (document.body.classList.contains("hackatime")) loadProjects();
+            }
+        </script>
+    </body>
+</html>

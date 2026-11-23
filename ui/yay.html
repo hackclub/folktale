@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Congrats on shipping! - Hack Club Folktale</title>
+        <link rel="icon" type="image/png" href="/resources/leave_2.png" />
+        <link rel="stylesheet" href="/index.css" />
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400..700;1,400..700&display=swap");
+
+            :root {
+                font-family: Afacad, sans-serif;
+            }
+
+            body {
+                min-height: 100vh;
+            }
+
+            #home-link {
+                position: fixed;
+                top: 16px;
+                left: 16px;
+                line-height: 0;
+                z-index: 5;
+            }
+
+            #home-icon {
+                width: 32px;
+                height: 32px;
+                border: none;
+            }
+
+            #bg_sky,
+            .bg_img {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100%;
+            }
+
+            .bg_img {
+                object-fit: cover;
+            }
+
+            #yay_block {
+                min-height: 100vh;
+                box-sizing: border-box;
+                padding: 48px 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            #yay_panel {
+                width: 100%;
+                max-width: 800px;
+                box-sizing: border-box;
+                padding: 32px;
+                background-color: #3e2f60;
+                border-radius: 8px;
+                font-size: larger;
+                line-height: 1.6;
+            }
+        </style>
+    </head>
+    <body>
+        <a id="home-link" href="/"
+            ><img id="home-icon" src="/resources/home.svg" alt="Home"
+        /></a>
+
+        <div id="bg_sky"></div>
+
+        <img
+            id="background_tree"
+            class="bg_img"
+            alt=""
+            aria-hidden="true"
+            width="3200"
+            height="2400"
+            src="/resources/background_tree1.png"
+        />
+
+        <img
+            class="bg_img"
+            alt=""
+            aria-hidden="true"
+            width="3200"
+            height="2400"
+            src="/resources/foreground_tree2.png"
+        />
+
+        <main class="content_block" id="yay_block">
+            <div id="yay_panel">
+                <h1>Congrats on shipping!</h1>
+                <p>
+                    We've received your project. Review may take several days.
+                </p>
+            </div>
+        </main>
+    </body>
+</html>

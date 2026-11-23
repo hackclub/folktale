@@ -8,6 +8,7 @@ use actix_web::{App, HttpResponse, HttpServer, Responder, get, http::header, rou
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd, html};
 
 mod highlight;
+mod submit;
 
 use highlight::highlight_python;
 
@@ -227,6 +228,10 @@ async fn guide_page(page: web::Path<u32>, guide: web::Data<Guide>) -> impl Respo
 
 #[actix_web::main]
 async fn main() -> io::Result<()> {
+    dotenvy::dotenv().ok();
+    if let Err(e) = hc_helper::airtable::spawn_airtable_queue_handler() {
+        eprintln!("Could not start the Airtable queue handler: {e:#}");
+    }
     let guide = web::Data::new(render_guide()?);
     let port: u16 = std::env::var("PORT")
         .ok()
@@ -243,6 +248,18 @@ async fn main() -> io::Result<()> {
             .service(Files::new("/guide/images", format!("{GUIDE_DIR}/images")))
             .service(guide_clubs)
             .service(guide_page)
+            .service(submit::submit_page)
+            .service(submit::yay)
+            .app_data(web::JsonConfig::default().limit(submit::MAX_BODY_BYTES))
+            .service(submit::submit)
+            .service(submit::login)
+            .service(submit::callback)
+            .service(submit::logout)
+            .service(submit::hackatime_login)
+            .service(submit::hackatime_callback)
+            .service(submit::hackatime_projects)
+            .service(submit::me)
+            .service(submit::refetch_address)
             .service(Files::new("/", UI_DIR).index_file("index.html"))
             .wrap(
                 DefaultHeaders::new()
