@@ -8,6 +8,7 @@ use actix_web::{App, HttpResponse, HttpServer, Responder, get, http::header, rou
 use pulldown_cmark::{CodeBlockKind, Event, HeadingLevel, Options, Parser, Tag, TagEnd, html};
 
 mod highlight;
+mod nps;
 mod submit;
 
 use highlight::highlight_python;
@@ -232,6 +233,7 @@ async fn main() -> io::Result<()> {
     if let Err(e) = hc_helper::airtable::spawn_airtable_queue_handler() {
         eprintln!("Could not start the Airtable queue handler: {e:#}");
     }
+    nps::spawn();
     let guide = web::Data::new(render_guide()?);
     let port: u16 = std::env::var("PORT")
         .ok()

@@ -23,7 +23,7 @@ pub const MAX_BODY_BYTES: usize = 9 * 1024 * 1024;
 const MAX_SCREENSHOT_BYTES: usize = 5_000_000;
 const SCREENSHOT_FIELD: &str = "Screenshot";
 
-static AIRTABLE_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
+pub static AIRTABLE_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
     reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(5))
         .timeout(Duration::from_secs(60))
@@ -455,7 +455,7 @@ fn sniff_image(bytes: &[u8]) -> Option<(&'static str, &'static str)> {
     }
 }
 
-fn airtable_table() -> anyhow::Result<AirtableTable> {
+pub fn airtable_table() -> anyhow::Result<AirtableTable> {
     let base_id = std::env::var("AIRTABLE_BASE_ID").unwrap_or_default();
     let table_id_or_name = std::env::var("AIRTABLE_TABLE").unwrap_or_default();
     let token = airtable_token();
